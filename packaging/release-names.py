@@ -102,9 +102,12 @@ def prepare(directory, tag):
     # The AppImages keep the name native-packages gives them, without the v
     # and with the processor alone, as earlier releases published them.
     appimage = re.compile(re.escape(f"spotifast-{tag[1:]}-") + r"(x86_64|aarch64)\.AppImage(\.zsync)?")
+    # So do the DEB and RPM packages, each in its distribution's own form.
+    version = re.escape(tag[1:])
+    package = re.compile(rf"spotifast_{version}_(amd64|arm64)\.deb|spotifast-{version}-1\.(x86_64|aarch64)\.rpm")
     files = []
     for path in directory.iterdir():
-        if path.name.startswith("spotifast-" + tag + "-") or appimage.fullmatch(path.name):
+        if path.name.startswith("spotifast-" + tag + "-") or appimage.fullmatch(path.name) or package.fullmatch(path.name):
             if not path.is_file() or path.is_symlink():
                 raise ValueError(f"Expected a regular release file: {path.name}")
             files.append(path)
