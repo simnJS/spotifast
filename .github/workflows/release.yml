@@ -1,7 +1,7 @@
 name: Release
 
-# The fork's release: Linux x86_64 (archive and AppImage) and Windows x64
-# (zip and installer), with checksums.txt signed by the fork's own update
+# The fork's release: Linux x86_64 (archive, AppImage, DEB and RPM) and
+# Windows x64 (zip and installer), with checksums.txt signed by the fork's own update
 # key, published on the fork's GitHub Releases page. A v* tag publishes;
 # running the workflow by hand is a dry run that builds, signs and uploads
 # everything as a workflow artifact without publishing anything.
@@ -131,6 +131,22 @@ jobs:
           cp "$RUNNER_TEMP/appimage/packages/appimage-amd64/appimage/"*.AppImage \
             "$RUNNER_TEMP/appimage/packages/appimage-amd64/appimage/"*.AppImage.zsync dist/
 
+      # The Debian and Fedora packages, from the same archive. native-packages
+      # needs the nFPM version native-packages.yaml names. Stable releases only.
+      - name: DEB and RPM packages
+        if: runner.os == 'Linux' && !contains(env.TAG, '-')
+        run: |
+          nfpm="$RUNNER_TEMP/nfpm.tar.gz"
+          curl --fail --location --retry 3 --output "$nfpm" \
+            https://github.com/goreleaser/nfpm/releases/download/v2.47.0/nfpm_2.47.0_Linux_x86_64.tar.gz
+          echo "0660ca602b2d2d2ae4781a06c692b3eeb9d437ffea05b831d76e41f4a3188783  $nfpm" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/nfpm"
+          tar xzf "$nfpm" -C "$RUNNER_TEMP/nfpm" nfpm
+          PATH="$RUNNER_TEMP/nfpm:$PATH" native-packages build --version "${TAG#v}" --target linux-amd64 \
+            --defer-recipes --output "$RUNNER_TEMP/linux-packages"
+          cp "$RUNNER_TEMP/linux-packages/packages/linux-amd64/deb/"*.deb \
+            "$RUNNER_TEMP/linux-packages/packages/linux-amd64/rpm/"*.rpm dist/
+
       # The Windows installer.
       - name: Windows Installer package
         if: runner.os == 'Windows'
@@ -156,6 +172,8 @@ jobs:
             dist/*.tar.gz
             dist/*.AppImage
             dist/*.AppImage.zsync
+            dist/*.deb
+            dist/*.rpm
             dist/*.zip
             dist/*.msi
           if-no-files-found: error

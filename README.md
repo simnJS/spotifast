@@ -82,9 +82,11 @@ Spotify lyrics without changing players.
 ## Download
 
 This fork's builds for Windows (installer or portable ZIP) and Linux
-(AppImage or archive) are on its
+(AppImage, DEB, RPM or archive) are on its
 [latest release](https://github.com/simnJS/spotifast/releases/latest), with
-install steps in the notes. They update themselves from this fork's releases.
+install steps in the notes. They update themselves from this fork's releases,
+except the DEB and RPM packages: install the newer one with
+`sudo apt install ./spotifast_*.deb` or `sudo dnf install ./spotifast-*.rpm`.
 
 ## Install
 

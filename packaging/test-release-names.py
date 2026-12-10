@@ -35,6 +35,16 @@ class ReleaseNamesTest(unittest.TestCase):
             release_names.prepare(root, "v0.12.0")
             self.assertEqual((root / "checksums.txt").read_bytes(), before)
 
+    def test_checksums_cover_the_deb_and_rpm_packages(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            names = ["spotifast-0.12.0-1.x86_64.rpm", "spotifast_0.12.0_amd64.deb"]
+            for name in [*names, "spotifast-0.11.2-1.x86_64.rpm", "spotifast_0.11.2_amd64.deb"]:
+                (root / name).write_bytes(b"package")
+            release_names.prepare(root, "v0.12.0")
+            listed = [line.split()[1] for line in (root / "checksums.txt").read_text().splitlines()]
+            self.assertEqual(listed, names)
+
     def test_links_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
